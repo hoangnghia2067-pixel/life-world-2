@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Life World - Thế Giới 2D Chill</title>
+
+  <!-- Hỗ trợ chạy như app toàn màn hình trên iOS/Android khi "Thêm vào Màn hình chính" -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Life World">
+  <meta name="theme-color" content="#0b132b">
+  <meta name="format-detection" content="telephone=no">
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="giao-dien/kieu-dang.css">
+</head>
+<body class="bg-[#0b132b] m-0 p-0 text-white font-sans overflow-hidden select-none touch-none">
+
+  <div id="auth-screen" class="relative min-h-[100dvh] w-full overflow-hidden flex flex-col justify-between items-center p-4 z-10">
+    <div id="particles-container"></div>
+    
+    <div class="fixed inset-0 pointer-events-none z-0 opacity-20 bg-[radial-gradient(#ffb6c1_1px,transparent_1px)] [background-size:24px_24px]"></div>
+    <div class="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#ff9a9e] opacity-15 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+    <header class="text-center my-2 sm:my-4 z-10">
+      <div class="inline-block bg-white/10 backdrop-blur-md px-4 py-1 rounded-full border border-white/20 text-[11px] text-[#fecfef] mb-2 font-mono" data-i18n="auth_welcome">
+        ✨ Chào mừng đến thế giới diệu kỳ ✨
+      </div>
+      <h1 class="hero-title text-3xl sm:text-5xl leading-tight mb-1 tracking-wider">LIFE WORLD</h1>
+    </header>
+
+    <main class="w-full max-w-sm my-auto z-10">
+      <div class="cute-glass-card rounded-3xl p-6 sm:p-7 relative">
+        <div class="absolute -top-7 right-6 text-3xl select-none animate-bounce" style="animation-duration: 3s;">🐱💤</div>
+
+        <!-- Thanh đăng nhập nhanh: hiện ra nếu máy này đã từng đăng nhập & chọn "Ghi nhớ đăng nhập" -->
+        <div id="quick-login-bar" class="hidden mb-4 bg-black/40 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="text-[10px] font-mono text-[#fecfef] leading-snug">
+            <div><span data-i18n="auth_quick_login_hello">Chào mừng trở lại,</span></div>
+            <div id="quick-login-name" class="text-[13px] font-extrabold text-white">Player</div>
+          </div>
+          <div class="flex flex-col items-end gap-1">
+            <button type="button" id="btn-quick-login" class="cute-btn px-3 py-1.5 bg-gradient-to-r from-pink-400 to-purple-400 text-slate-900 font-extrabold text-[11px] rounded-xl cursor-pointer" data-i18n="auth_quick_login_btn">VÀO NGAY ⚡</button>
+            <button type="button" id="btn-quick-login-clear" class="text-[9px] font-mono text-gray-400 hover:text-[#ff9a9e] cursor-pointer" data-i18n="auth_quick_login_not_you">Không phải bạn?</button>
+          </div>
+        </div>
+
+        <div id="auth-normal-view">
+          <div class="flex gap-2 p-1.5 bg-black/40 rounded-2xl mb-5 border border-white/10">
+            <button type="button" id="tab-login" class="flex-1 py-2 text-[11px] font-mono rounded-xl transition-all bg-[#ff9a9e] text-[#2d142c] font-extrabold shadow-md cursor-pointer" data-i18n="auth_tab_login">ĐĂNG NHẬP</button>
+            <button type="button" id="tab-register" class="flex-1 py-2 text-[11px] font-mono rounded-xl transition-all text-[#a1c4fd] hover:text-white cursor-pointer" data-i18n="auth_tab_register">TẠO TÀI KHOẢN</button>
+          </div>
+
+          <form id="auth-form" class="space-y-3.5">
+            <div>
+              <label class="block text-[10px] font-mono text-[#fecfef] mb-1 tracking-wider" data-i18n="auth_username_label">TÊN ĐĂNG NHẬP</label>
+              <input id="input-username" class="lwo-input" type="text" minlength="3" maxlength="20" required placeholder="Tên của bạn..." data-i18n-placeholder="auth_username_placeholder" />
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono text-[#fecfef] mb-1 tracking-wider" data-i18n="auth_password_label">MẬT KHẨU</label>
+              <input id="input-password" class="lwo-input" type="password" minlength="6" required placeholder="••••••••" />
+            </div>
+
+            <div id="email-field" class="hidden">
+              <label class="block text-[10px] font-mono text-[#fecfef] mb-1 tracking-wider"><span data-i18n="auth_email_label">EMAIL</span> <span class="text-gray-400 text-[8px]" data-i18n="auth_email_optional">(TÙY CHỌN)</span></label>
+              <input id="input-email" class="lwo-input" type="email" placeholder="email@example.com" />
+            </div>
+
+            <label class="flex items-center gap-2 text-[10px] font-mono text-gray-300 cursor-pointer select-none">
+              <input id="input-remember-me" type="checkbox" checked class="w-3.5 h-3.5 accent-pink-500 cursor-pointer">
+              <span data-i18n="auth_remember_me">Ghi nhớ đăng nhập trên máy này</span>
+            </label>
+
+            <button type="submit" id="submit-btn" class="submit-btn mt-2 cursor-pointer w-full py-3 bg-gradient-to-r from-pink-400 to-purple-400 text-slate-900 font-extrabold rounded-2xl shadow-lg" data-i18n="auth_submit">VÀO GAME NGAY 🐾</button>
+          </form>
+
+          <div class="mt-3 text-center space-y-1.5">
+            <button type="button" id="link-forgot-password" class="block w-full text-[10px] font-mono text-[#a1c4fd] hover:text-[#ff9a9e] transition-colors cursor-pointer" data-i18n="auth_forgot_password">🔑 Quên mật khẩu / Khôi phục tài khoản?</button>
+            <button type="button" id="link-restore-backup" class="block w-full text-[10px] font-mono text-[#a1c4fd] hover:text-[#ff9a9e] transition-colors cursor-pointer" data-i18n="auth_restore_backup">📥 Khôi phục từ file sao lưu (.json)</button>
+            <input type="file" id="input-restore-backup-file" accept="application/json" class="hidden" />
+          </div>
+
+          <div class="mt-2 text-center">
+            <button type="button" id="toggle-text-btn" class="text-[10px] font-mono text-[#a1c4fd] hover:text-[#ff9a9e] transition-colors cursor-pointer" data-i18n="auth_toggle_to_register">Chưa có tài khoản? Đăng ký ngay 💕</button>
+          </div>
+        </div>
+
+        <!-- Bảng khôi phục tài khoản bằng Khoá khôi phục -->
+        <div id="recovery-panel" class="hidden space-y-3.5">
+          <h3 class="text-center text-[12px] font-bold font-mono text-teal-300 mb-2" data-i18n="recovery_title">🔑 KHÔI PHỤC TÀI KHOẢN</h3>
+          <div>
+            <label class="block text-[10px] font-mono text-[#fecfef] mb-1 tracking-wider" data-i18n="recovery_username_label">TÊN ĐĂNG NHẬP</label>
+            <input id="recovery-username" class="lwo-input" type="text" placeholder="Tên tài khoản..." />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono text-[#fecfef] mb-1 tracking-wider" data-i18n="recovery_key_label">KHOÁ KHÔI PHỤC</label>
+            <input id="recovery-key-input" class="lwo-input" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono text-[#fecfef] mb-1 tracking-wider" data-i18n="recovery_new_password_label">MẬT KHẨU MỚI</label>
+            <input id="recovery-new-password" class="lwo-input" type="password" minlength="6" placeholder="••••••••" />
+          </div>
+          <button type="button" id="btn-recovery-submit" class="submit-btn cursor-pointer w-full py-3 bg-gradient-to-r from-teal-400 to-blue-400 text-slate-900 font-extrabold rounded-2xl shadow-lg" data-i18n="recovery_submit">ĐẶT LẠI MẬT KHẨU</button>
+          <button type="button" id="btn-recovery-cancel" class="w-full text-center text-[10px] font-mono text-[#a1c4fd] hover:text-[#ff9a9e] transition-colors cursor-pointer" data-i18n="recovery_back">⬅ Quay lại đăng nhập</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="w-full max-w-lg my-3 z-10">
+      <div class="bg-black/30 backdrop-blur-md border border-white/10 rounded-2xl p-3 flex flex-col items-center gap-2">
+        <span class="text-[10px] font-mono text-[#fecfef] tracking-widest flex items-center gap-1">🌸 NHỮNG HÀNG XÓM DỄ THƯƠNG 🌸</span>
+        <div class="flex items-center justify-around w-full px-2 pt-1 text-2xl sm:text-3xl">
+          <div class="animate-bounce" style="animation-duration: 2.5s;">🐱</div>
+          <div class="animate-pulse">🐶</div>
+          <div class="animate-bounce" style="animation-duration: 1.8s;">🐰</div>
+          <div class="animate-bounce" style="animation-duration: 1.2s;">🐥</div>
+          <div class="animate-pulse">🦊</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal hiện Khoá khôi phục (sau khi đăng ký, hoặc xem lại từ Cài đặt) - đặt ngoài auth-screen/lobby-screen để dùng được ở cả 2 nơi -->
+  <div id="recovery-key-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[9996] flex items-center justify-center p-4">
+    <div class="cute-glass-card w-full max-w-sm rounded-3xl p-6 space-y-4">
+      <h3 class="text-sm font-bold font-mono text-teal-300 text-center border-b border-white/10 pb-2" data-i18n="recovery_key_modal_title">🔑 KHOÁ KHÔI PHỤC TÀI KHOẢN CỦA BẠN</h3>
+      <p class="text-[11px] font-mono text-gray-300 leading-snug" data-i18n="recovery_key_modal_desc">Hãy lưu lại khoá này ở nơi an toàn! Bạn sẽ cần nó để lấy lại tài khoản nếu quên mật khẩu hoặc đổi thiết bị.</p>
+      <div class="flex items-center gap-2">
+        <div id="recovery-key-display" class="flex-1 text-center bg-black/40 border border-teal-400/40 rounded-2xl py-3 text-teal-300 font-mono text-sm tracking-widest select-text">XXXX-XXXX-XXXX-XXXX</div>
+        <button type="button" id="btn-copy-recovery-key" class="cute-btn-icon shrink-0" title="Sao chép" data-i18n="recovery_key_copy">📋</button>
+      </div>
+      <label class="flex items-center gap-2 text-[10px] font-mono text-gray-300 cursor-pointer select-none">
+        <input id="input-recovery-key-confirm" type="checkbox" class="w-3.5 h-3.5 accent-teal-400 cursor-pointer">
+        <span data-i18n="recovery_key_confirm_checkbox">Tôi đã lưu lại khoá khôi phục này</span>
+      </label>
+      <button type="button" id="btn-recovery-key-continue" disabled class="submit-btn w-full py-2.5 bg-gradient-to-r from-teal-400 to-blue-400 text-slate-900 font-extrabold rounded-2xl shadow-lg opacity-50 cursor-not-allowed" data-i18n="recovery_key_continue">Tiếp tục vào game</button>
+    </div>
+  </div>
+
+  <div id="lobby-screen" class="hidden relative h-[100dvh] w-full overflow-hidden z-10">
+
+    <div id="left-hud" class="ui-draggable absolute top-4 left-4 z-30 hud-glass rounded-3xl px-3.5 py-3 flex items-center gap-3 select-none">
+      <div class="relative w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-500 border border-white/40 flex items-center justify-center text-2xl shadow-md">
+        👦
+        <span id="global-badge" class="badge-dot hidden"></span>
+      </div>
+      <div class="min-w-[118px]">
+        <div class="flex items-center justify-between gap-2">
+          <div id="player-name" class="font-extrabold text-white text-[12px] tracking-wide">PLAYER</div>
+          <div class="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">Lv.<span id="player-level">1</span></div>
+        </div>
+        <div class="text-[11px] text-amber-300 font-bold flex items-center gap-1 mt-0.5">🪙 <span id="player-gold">100</span></div>
+        <div class="w-full h-1.5 bg-black/40 rounded-full overflow-hidden mt-1.5 border border-white/10">
+          <div id="player-xp-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width:0%"></div>
+        </div>
+        <div class="text-[8px] text-gray-400 font-mono mt-0.5 text-right"><span id="player-xp-text">0/200</span> XP</div>
+      </div>
+    </div>
+
+    <div class="absolute top-[86px] left-4 z-20 hud-glass rounded-2xl px-3 py-1 flex items-center gap-2 text-[10px] font-mono pointer-events-none">
+      <span id="season-display" class="text-emerald-300 font-bold">🌱 XUÂN</span>
+      <span id="weather-display" class="text-yellow-300 font-bold">☀️ NẮNG</span>
+    </div>
+
+    <div id="mini-quest-widget" class="ui-draggable absolute top-[130px] left-4 z-20 hud-glass rounded-2xl p-3 max-w-[190px] text-[11px] font-mono">
+      <div class="text-pink-300 font-bold mb-1 flex items-center gap-1" data-i18n="hud_quest_label">🎯 NHIỆM VỤ</div>
+      <div id="mini-quest-text" class="text-gray-200 leading-tight">Thu hoạch 3 Cà Rốt (0/3)</div>
+    </div>
+
+    <div id="moba-cluster" class="ui-draggable absolute top-4 right-4 z-30 hud-glass rounded-3xl p-2.5 grid grid-cols-2 gap-2">
+      <button id="btn-inventory" class="moba-btn" title="Túi đồ" data-i18n-title="hud_btn_inventory"><span class="moba-icon">🎒</span></button>
+      <button id="btn-settings" class="moba-btn" title="Cài đặt" data-i18n-title="hud_btn_settings"><span class="moba-icon">⚙️</span></button>
+      <button id="btn-mail" class="moba-btn relative" title="Hòm thư" data-i18n-title="hud_btn_mail"><span class="moba-icon">📬</span><span id="mail-badge" class="badge-dot hidden"></span></button>
+      <button id="btn-quests" class="moba-btn relative" title="Nhiệm vụ" data-i18n-title="hud_btn_quests"><span class="moba-icon">📜</span><span id="quest-badge" class="badge-dot hidden"></span></button>
+      <button id="btn-events" class="moba-btn" title="Sự kiện" data-i18n-title="hud_btn_events"><span class="moba-icon">🌸</span></button>
+      <button id="btn-code" class="moba-btn" title="Nhập code" data-i18n-title="hud_btn_code"><span class="moba-icon">🎁</span></button>
+      <button id="btn-logout" class="moba-btn moba-btn-danger col-span-2" title="Đăng xuất" data-i18n-title="hud_btn_logout"><span class="moba-icon text-lg">🚪 <span data-i18n="hud_btn_logout_label">Thoát</span></span></button>
+    </div>
+
+    <main class="relative w-full h-full flex items-center justify-center overflow-hidden">
+      <canvas id="gameCanvas" class="block bg-slate-900"></canvas>
+
+      <div id="action-btn-wrapper" class="ui-draggable hidden absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1">
+        <button id="action-btn" class="action-btn-pulse flex items-center gap-2.5 hud-glass rounded-full pl-4 pr-5 py-2.5 shadow-2xl active:scale-95 cursor-pointer">
+          <span id="action-btn-icon" class="text-2xl">✨</span>
+          <span id="action-btn-label" class="text-[12px] font-bold text-white font-mono" data-i18n="hud_action_default">Tương tác</span>
+        </button>
+      </div>
+    </main>
+
+    <div id="modal-overlay" class="hidden fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
+      
+      <div id="modal-settings" class="hidden cute-glass-card w-full max-w-sm rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+        <h3 class="text-sm font-bold font-mono text-pink-300 text-center border-b border-white/10 pb-2" data-i18n="settings_title">⚙️ CÀI ĐẶT TRÒ CHƠI</h3>
+
+        <div class="space-y-3 text-xs font-mono">
+          <div class="text-pink-300 font-bold" data-i18n="settings_account_section">👤 TÀI KHOẢN</div>
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_account_current">Đang đăng nhập:</span>
+            <span id="settings-current-username" class="text-yellow-300 font-bold">-</span>
+          </div>
+          <button id="btn-export-account" type="button" class="w-full py-2 bg-teal-600/80 hover:bg-teal-500 rounded-2xl text-[11px] font-bold cursor-pointer" data-i18n="settings_account_export">📤 Xuất file sao lưu tài khoản</button>
+          <button id="btn-import-account" type="button" class="w-full py-2 bg-indigo-600/80 hover:bg-indigo-500 rounded-2xl text-[11px] font-bold cursor-pointer" data-i18n="settings_account_import">📥 Nhập file sao lưu (Khôi phục)</button>
+          <input type="file" id="input-import-account-file" accept="application/json" class="hidden" />
+          <button id="btn-view-recovery-key" type="button" class="w-full py-2 bg-slate-700 hover:bg-slate-600 rounded-2xl text-[11px] font-bold cursor-pointer" data-i18n="settings_account_view_key">🔑 Xem lại khoá khôi phục</button>
+        </div>
+
+        <div class="border-t border-white/10 pt-3 space-y-3 text-xs font-mono">
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_language">🌐 Ngôn ngữ:</span>
+            <select id="setting-language" class="bg-slate-800 border border-slate-600 rounded-xl px-2 py-1 text-yellow-300 outline-none">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="flex justify-between items-center">
+            <span data-i18n="settings_graphics">Đồ họa Game:</span>
+            <select id="setting-graphics" class="bg-slate-800 border border-slate-600 rounded-xl px-2 py-1 text-yellow-300 outline-none">
+              <option value="high" data-i18n="settings_graphics_high">Cao (Mượt & Chi tiết)</option>
+              <option value="low" data-i18n="settings_graphics_low">Thấp (Tiết kiệm Pin)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-3 space-y-3 text-xs font-mono">
+          <div class="text-pink-300 font-bold" data-i18n="settings_audio_section">🔊 ÂM THANH</div>
+          <div class="flex justify-between items-center">
+            <span data-i18n="settings_sound_toggle">Bật/Tắt âm thanh:</span>
+            <input id="setting-sound" type="checkbox" checked class="w-4 h-4 accent-pink-500 cursor-pointer">
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_volume">🔉 Âm lượng tổng:</span>
+            <input id="setting-master-volume" type="range" min="0" max="1" step="0.05" value="0.8" class="w-28 accent-pink-500 cursor-pointer">
+          </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-3 space-y-3 text-xs font-mono">
+          <div class="text-pink-300 font-bold" data-i18n="settings_world_section">🌦️ THỜI TIẾT & MÙA</div>
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_weather_lock">🌦️ Khóa thời tiết:</span>
+            <select id="setting-weather-lock" class="bg-slate-800 border border-slate-600 rounded-xl px-2 py-1 text-yellow-300 outline-none">
+              <option value="dynamic" data-i18n="settings_dynamic">Tự động (Dynamic)</option>
+              <option value="0">☀️ Nắng</option>
+              <option value="1">🌧️ Mưa</option>
+              <option value="2">❄️ Tuyết</option>
+              <option value="3">☁️ Nhiều mây</option>
+              <option value="night" data-i18n="settings_lock_night">🌙 Khóa về Đêm</option>
+            </select>
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_season_lock">🍂 Khóa mùa:</span>
+            <select id="setting-season-lock" class="bg-slate-800 border border-slate-600 rounded-xl px-2 py-1 text-yellow-300 outline-none">
+              <option value="dynamic" data-i18n="settings_dynamic">Tự động (Dynamic)</option>
+              <option value="0">🌱 Xuân</option>
+              <option value="1">☀️ Hạ</option>
+              <option value="2">🍂 Thu</option>
+              <option value="3">❄️ Đông</option>
+            </select>
+          </div>
+          <div class="flex justify-between items-center">
+            <span data-i18n="settings_fog">🌫️ Sương mù nhẹ:</span>
+            <input id="setting-fog" type="checkbox" checked class="w-4 h-4 accent-pink-500 cursor-pointer">
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_brightness">🕶️ Độ dịu mắt:</span>
+            <input id="setting-brightness" type="range" min="0.5" max="1" step="0.05" value="0.85" class="w-28 accent-pink-500 cursor-pointer">
+          </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-3 space-y-3 text-xs font-mono">
+          <div class="text-pink-300 font-bold" data-i18n="settings_camera_section">🎥 CAMERA</div>
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_camera_zoom">Khoảng cách camera:</span>
+            <input id="setting-camera-zoom" type="range" min="0.7" max="1.6" step="0.05" value="1" class="w-28 accent-pink-500 cursor-pointer">
+          </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-3 space-y-3 text-xs font-mono">
+          <div class="text-pink-300 font-bold" data-i18n="settings_hud_section">🎛️ TÙY CHỈNH GIAO DIỆN HUD</div>
+          <p class="text-[10px] text-gray-400 leading-snug" data-i18n="settings_hud_hint">Bao gồm cả nút "Câu cá / Tương tác" nổi ở giữa màn hình — bấm nút bên dưới rồi kéo thả để đổi vị trí bất kỳ nút nào bạn muốn.</p>
+          <button id="btn-toggle-customize" class="w-full py-2 bg-indigo-500/80 hover:bg-indigo-400 rounded-2xl text-[11px] font-bold cursor-pointer" data-i18n="settings_hud_toggle">🎛️ Tùy chỉnh giao diện HUD</button>
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_hud_opacity">Độ mờ HUD:</span>
+            <input id="setting-hud-opacity" type="range" min="0.4" max="1" step="0.05" value="1" class="w-28 accent-pink-500 cursor-pointer">
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span data-i18n="settings_hud_scale">Cỡ HUD:</span>
+            <input id="setting-hud-scale" type="range" min="0.8" max="1.3" step="0.05" value="1" class="w-28 accent-pink-500 cursor-pointer">
+          </div>
+          <button id="btn-reset-hud" class="w-full py-2 bg-slate-700 hover:bg-slate-600 rounded-2xl text-[11px] font-bold cursor-pointer" data-i18n="settings_hud_reset">♻️ Đặt lại vị trí HUD mặc định</button>
+        </div>
+
+        <button class="btn-close-modal w-full py-2.5 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="btn_close">Đóng</button>
+      </div>
+
+      <div id="modal-inventory" class="hidden cute-glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
+        <h3 class="text-sm font-bold font-mono text-amber-300 text-center border-b border-white/10 pb-2" data-i18n="modal_inventory_title">🎒 TÚI ĐỒ & SỔ ĐỎ BẤT ĐỘNG SẢN</h3>
+        <div id="inventory-list" class="grid grid-cols-3 gap-2.5 max-h-60 overflow-y-auto p-1"></div>
+        <div id="item-detail-view" class="hidden bg-black/40 p-3 rounded-2xl border border-yellow-500/30 text-xs font-mono space-y-2">
+          <div id="item-title" class="font-bold text-yellow-300">Tên vật phẩm</div>
+          <div id="item-desc" class="text-gray-300 text-[11px]">Mô tả chi tiết</div>
+        </div>
+        <button class="btn-close-modal w-full py-2.5 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="btn_close">Đóng</button>
+      </div>
+
+      <div id="modal-quests" class="hidden cute-glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
+        <h3 class="text-sm font-bold font-mono text-amber-300 text-center border-b border-white/10 pb-2" data-i18n="modal_quests_title">📜 DANH SÁCH NHIỆM VỤ</h3>
+        <div id="quest-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs font-mono"></div>
+        <button class="btn-close-modal w-full py-2.5 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="btn_close">Đóng</button>
+      </div>
+
+      <div id="modal-mail" class="hidden cute-glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
+        <h3 class="text-sm font-bold font-mono text-indigo-300 text-center border-b border-white/10 pb-2" data-i18n="modal_mail_title">📬 HÒM THƯ ADMIN</h3>
+        <div id="mail-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs font-mono"></div>
+        <button class="btn-close-modal w-full py-2.5 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="btn_close">Đóng</button>
+      </div>
+
+      <div id="modal-events" class="hidden cute-glass-card w-full max-w-sm rounded-3xl p-5 space-y-3 text-center">
+        <h3 class="text-sm font-bold font-mono text-pink-300 border-b border-white/10 pb-2" data-i18n="modal_events_title">🌸 SỰ KIỆN TRONG TUẦN</h3>
+        <div id="event-title" class="text-xs font-bold text-yellow-300 font-mono"></div>
+        <p id="event-desc" class="text-xs font-mono text-gray-200 bg-black/30 p-3 rounded-2xl border border-white/10"></p>
+        <button class="btn-close-modal w-full py-2.5 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="btn_great">Tuyệt vời</button>
+      </div>
+
+      <div id="modal-code" class="hidden cute-glass-card w-full max-w-sm rounded-3xl p-5 space-y-4">
+        <h3 class="text-sm font-bold font-mono text-teal-300 text-center border-b border-white/10 pb-2" data-i18n="modal_code_title">🎁 NHẬP CODE QUÀ TẶNG</h3>
+        <div class="space-y-2">
+          <input id="input-gift-code" type="text" class="lwo-input text-center uppercase tracking-widest font-mono" placeholder="NHẬP MÃ TẠI ĐÂY..." />
+          <button id="btn-submit-code" class="w-full py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-900 font-extrabold rounded-2xl text-xs font-mono cursor-pointer">NHẬN QUÀ 🐾</button>
+        </div>
+        <button class="btn-close-modal w-full py-2 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="btn_close">Đóng</button>
+      </div>
+
+      <div id="modal-shop" class="hidden cute-glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
+        <h3 class="text-sm font-bold font-mono text-emerald-300 text-center border-b border-white/10 pb-2" data-i18n="modal_shop_title">🛒 CỬA HÀNG LÀNG WIKI</h3>
+        <div class="flex gap-2 p-1.5 bg-black/40 rounded-2xl border border-white/10">
+          <button id="shop-tab-buy" type="button" class="flex-1 py-2 text-[11px] font-mono rounded-xl bg-emerald-400 text-slate-900 font-extrabold cursor-pointer" data-i18n="shop_tab_buy">MUA DỤNG CỤ</button>
+          <button id="shop-tab-sell" type="button" class="flex-1 py-2 text-[11px] font-mono rounded-xl text-emerald-300 cursor-pointer" data-i18n="shop_tab_sell">BÁN ĐỒ</button>
+        </div>
+        <div id="shop-items-container" class="grid grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1 text-xs font-mono"></div>
+        <button class="btn-close-modal w-full py-2.5 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="shop_exit">Thoát Cửa Hàng</button>
+      </div>
+
+      <div id="modal-farm" class="hidden cute-glass-card w-full max-w-md rounded-3xl p-5 space-y-4">
+        <h3 class="text-sm font-bold font-mono text-amber-300 text-center border-b border-white/10 pb-2" data-i18n="modal_farm_title">🐄 CHUỒNG TRẠI CHĂN NUÔI</h3>
+        <div>
+          <div class="text-[10px] font-mono text-pink-300 mb-1.5">VẬT NUÔI CỦA BẠN</div>
+          <div id="pen-owned-list" class="grid grid-cols-2 gap-2.5 max-h-40 overflow-y-auto pr-1 text-xs font-mono"></div>
+        </div>
+        <div>
+          <div class="text-[10px] font-mono text-pink-300 mb-1.5">MUA VẬT NUÔI MỚI</div>
+          <div id="pen-buy-list" class="grid grid-cols-2 gap-2.5 max-h-40 overflow-y-auto pr-1 text-xs font-mono"></div>
+        </div>
+        <button class="btn-close-modal w-full py-2.5 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="btn_close">Đóng</button>
+      </div>
+
+      <div id="modal-hunt" class="hidden cute-glass-card w-full max-w-sm rounded-3xl p-5 space-y-3 text-center">
+        <h3 class="text-sm font-bold font-mono text-orange-300 border-b border-white/10 pb-2" data-i18n="modal_hunt_title">🏹 CHẠM TRÁN THÚ RỪNG</h3>
+        <div id="hunt-icon" class="text-5xl">🐇</div>
+        <div id="hunt-name" class="text-xs font-bold text-yellow-300 font-mono"></div>
+        <p id="hunt-result" class="text-[11px] font-mono min-h-[16px]"></p>
+        <div class="flex gap-2">
+          <button id="btn-hunt-attack" class="flex-1 py-2.5 bg-orange-500 hover:bg-orange-400 text-slate-900 font-extrabold rounded-2xl text-xs font-mono cursor-pointer" data-i18n="hunt_attack">TẤN CÔNG</button>
+          <button id="btn-hunt-flee" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-2xl text-xs font-bold font-mono cursor-pointer" data-i18n="hunt_flee">BỎ CHẠY</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 🖥️ HỆ THỐNG LÕI (ngôn ngữ, dữ liệu, engine, âm thanh/camera, thế giới, đường đi, hiệu ứng, HUD, game loop) -->
+  <script src="he-thong/da-ngon-ngu.js"></script>
+  <script src="he-thong/du-lieu.js"></script>
+  <script src="he-thong/loi-cot.js"></script>
+  <script src="he-thong/tao-the-gioi.js"></script>
+  <script src="he-thong/tim-duong.js"></script>
+  <script src="he-thong/hieu-ung.js"></script>
+
+  <!-- 🎨 GIAO DIỆN & VẼ THẾ GIỚI -->
+  <script src="giao-dien/ve-hinh.js"></script>
+
+  <!-- 🌾 GAMEPLAY (nhân vật, nhà cửa, túi đồ, nông trại, chăn nuôi, câu cá, săn bắn, cửa hàng, nhiệm vụ, xã hội, tiến trình) -->
+  <script src="loi-choi/nhan-vat-npc.js"></script>
+  <script src="loi-choi/nguoi-choi.js"></script>
+  <script src="loi-choi/nha-o.js"></script>
+  <script src="loi-choi/kho-do.js"></script>
+  <script src="loi-choi/gieo-trong.js"></script>
+  <script src="loi-choi/chan-nuoi.js"></script>
+  <script src="loi-choi/cau-ca.js"></script>
+  <script src="loi-choi/san-ban.js"></script>
+  <script src="loi-choi/cua-hang.js"></script>
+  <script src="loi-choi/nhiem-vu.js"></script>
+  <script src="loi-choi/xa-hoi.js"></script>
+  <script src="loi-choi/tien-trinh.js"></script>
+
+  <!-- 🎛️ UI: HUD, tùy chỉnh giao diện -->
+  <script src="giao-dien/giao-dien.js"></script>
+  <script src="he-thong/tuy-chinh-giao-dien.js"></script>
+
+  <!-- 🔑 ĐĂNG NHẬP / TÀI KHOẢN -->
+  <script src="dang-nhap/xac-thuc.js"></script>
+
+  <!-- 🚀 KHỞI ĐỘNG GAME -->
+  <script src="he-thong/chinh.js"></script>
+</body>
+</html>
